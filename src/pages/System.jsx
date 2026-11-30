@@ -125,7 +125,18 @@ function DuplicateProtection() {
       {audit.heldByMultiple.map((h, i) => <div key={i} className="border border-line rounded-lg p-3"><div className="font-medium">{h.business}</div><ul className="mt-1 space-y-1">{h.leads.map((l) => <li key={l.id} className="flex justify-between gap-2"><span>{l.user}, {DEPT[l.department].name}, {l.status}</span><span className="flex gap-3"><Link className="text-primary" to={`/leads/${l.id}`}>Open</Link><button className="text-danger" onClick={() => resolve.mutate({ keepLeadId: l.id, archiveLeadIds: h.leads.filter((x) => x.id !== l.id).map((x) => x.id) })}>Keep this, archive others</button></span></li>)}</ul></div>)}
       {audit.sharedPhones.length > 0 && <div><div className="font-medium">Businesses sharing a phone number (review by hand)</div><ul className="list-disc pl-5 text-muted">{audit.sharedPhones.map((p) => <li key={p.phone}>+{p.phone}: {p.businesses.join(' / ')}</li>)}</ul></div>}</div>}</section>;
 }
+function CategoryChannels() {
+  const { notify } = useApp(); const qc = useQueryClient(); const q = useQuery({ queryKey: ['category-channels'], queryFn: () => api('/categories') });
+  const set = useMutation({ mutationFn: (v) => api(`/categories/${v.id}`, { method: 'PUT', body: { whatsappChannel: v.channel } }), onSuccess: () => { qc.invalidateQueries({ queryKey: ['category-channels'] }); qc.invalidateQueries({ queryKey: ['leads'] }); notify('Saved'); }, onError: (e) => notify(e.message) });
+  const items = q.data?.items || [];
+  return <section className="card p-5 space-y-3"><div><h2 className="font-medium">WhatsApp or WhatsApp Business, by category</h2><p className="text-xs text-muted">The quick send button in the leads list checks the lead's category and opens the app you choose here. Categories not set use regular WhatsApp.</p></div>
+    {['ordarly', 'keykonnec', 'website'].map((d) => { const rows = items.filter((c) => c.department === d); if (!rows.length) return null;
+      return <div key={d} className="border-t border-line pt-3"><div className="text-sm font-medium mb-2" style={{ color: DEPT[d].color }}>{DEPT[d].name}</div>
+        <ul className="grid sm:grid-cols-2 gap-x-6 gap-y-2">{rows.map((c) => <li key={c.id} className="flex items-center justify-between gap-2 text-sm"><span>{c.name}</span>
+          <select className="input !w-auto !min-h-[34px] !py-1" value={c.whatsappChannel} aria-label={`App for ${c.name}`} onChange={(e) => set.mutate({ id: c.id, channel: e.target.value })}><option value="whatsapp">WhatsApp</option><option value="whatsapp_business">WhatsApp Business</option></select></li>)}</ul></div>; })}
+  </section>;
+}
 export function SettingsPage() {
     const { role, user } = useApp();
-    return <><PageHeader title="Settings" desc={`Signed in as ${user?.email}`}/><div className="space-y-4 max-w-3xl"><MyGoals /><Security />{role === 'owner' && <><Reminders /><DuplicateProtection /><Products /></>}</div></>;
+    return <><PageHeader title="Settings" desc={`Signed in as ${user?.email}`}/><div className="space-y-4 max-w-3xl"><MyGoals /><Security />{role === 'owner' && <><CategoryChannels /><Reminders /><DuplicateProtection /><Products /></>}</div></>;
 }
