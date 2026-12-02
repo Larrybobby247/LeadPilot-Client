@@ -20,6 +20,12 @@ import WebsiteTemplates from './pages/WebsiteTemplates';
 import Analytics from './pages/Analytics';
 import Team from './pages/Team';
 import { Notifications, Activity, Integrations, SettingsPage } from './pages/System';
+import SocialLayout from './pages/social/SocialLayout';
+import SocialDashboard from './pages/social/SocialDashboard';
+import SocialCalendar from './pages/social/SocialCalendar';
+import PostStudio from './pages/social/PostStudio';
+import BrandProfiles from './pages/social/BrandProfiles';
+import SocialSettings from './pages/social/SocialSettings';
 export default function App() {
     const { user, ready, role } = useApp();
     if (!ready)
@@ -36,6 +42,7 @@ export default function App() {
         <Route path="followups" element={<Followups />}/><Route path="campaigns" element={<Campaigns />}/><Route path="templates" element={<Templates />}/><Route path="analytics" element={<Analytics />}/>
         <Route path="notifications" element={<Notifications />}/><Route path="activity" element={<Activity />}/><Route path="settings" element={<SettingsPage />}/>
         <Route path="team" element={owner(<Team />)}/><Route path="integrations" element={owner(<Integrations />)}/><Route path="website-templates" element={owner(<WebsiteTemplates />)}/>
+        <Route path="social" element={owner(<SocialLayout />)}><Route index element={<SocialDashboard />}/><Route path="calendar" element={<SocialCalendar />}/><Route path="posts/:id" element={<PostStudio />}/><Route path="brands" element={<BrandProfiles />}/><Route path="settings" element={<SocialSettings />}/></Route>
         <Route path="login" element={<Navigate to="/" replace/>}/><Route path="*" element={<Navigate to="/" replace/>}/>
       </Route>
     </Routes>);
