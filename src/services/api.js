@@ -77,3 +77,9 @@ export async function apiDownload(path, fallbackName = 'download.zip') {
   const name = /filename="?([^";]+)"?/.exec(res.headers.get('content-disposition') || '')?.[1] || fallbackName;
   const url = URL.createObjectURL(await res.blob()); const a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 10000);
 }
+// Fetches an authenticated file (for example a generated image) and returns a temporary object URL for <img src>. Callers should URL.revokeObjectURL it when done.
+export async function apiBlobUrl(path) {
+  const res = await authed(path, { method: 'GET', headers: {} });
+  if (!res.ok) { const d = await res.json().catch(() => ({})); throw new ApiError(res.status, d.message || 'Could not load the file', d); }
+  return URL.createObjectURL(await res.blob());
+}
