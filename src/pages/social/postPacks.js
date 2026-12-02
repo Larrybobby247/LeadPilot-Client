@@ -1,0 +1,11 @@
+// Plain-text packs the admin can copy into an editing or video tool. Built only from the post's own content.
+const L = (...x) => x.filter((v) => v !== undefined && v !== null && String(v).trim() !== '').join('\n');
+export const storyboard = (c) => (c.scenes || []).map((s) => L(`Scene ${s.n} (${s.start}-${s.end}s)${s.label ? ' - ' + s.label : ''}`, s.visual && `Visual: ${s.visual}`, s.action && `Action: ${s.action}`, s.voiceover && `Voiceover: ${s.voiceover}`, s.onScreenText && `On-screen text: ${s.onScreenText}`, s.transition && `Transition: ${s.transition}`)).join('\n\n');
+export const voiceover = (c) => L(c.voiceoverInstructions && `Delivery: ${c.voiceoverInstructions}`, '', ...(c.scenes || []).filter((s) => s.voiceover).map((s) => `[${s.start}-${s.end}s] ${s.voiceover}`));
+export const editing = (c) => L(`Duration: ${c.durationSeconds}s. Format: ${c.dimensions?.aspect || ''} ${c.dimensions?.size || ''}`, c.musicDirection && `Music: ${c.musicDirection}`, '', ...(c.scenes || []).map((s) => `${s.start}-${s.end}s: ${[s.transition && `transition ${s.transition}`, s.onScreenText && `text "${s.onScreenText}"`].filter(Boolean).join(', ') || 'no overlay'}`), '', c.closingMessage && `Closing: ${c.closingMessage}`, c.cta && `CTA: ${c.cta}`);
+export const videoPrompts = (c) => L(c.videoPrompt && `Overall: ${c.videoPrompt}`, '', ...(c.scenes || []).filter((s) => s.videoPrompt).map((s) => `Scene ${s.n}: ${s.videoPrompt}`));
+export const fullScript = (c) => L(c.hook && `Hook: ${c.hook}`, '', c.script, '', c.closingMessage && `Closing: ${c.closingMessage}`, c.cta && `CTA: ${c.cta}`);
+export const slidesText = (c) => [['Cover', c.cover], ...(c.slides || []).map((s, i) => [`Slide ${i + 2}`, s]), ['Final slide', c.finalSlide]].map(([n, s]) => L(n, s?.headline, s?.text, s?.visual && `Visual: ${s.visual}`)).join('\n\n');
+export const captionText = (cap = {}) => L(cap.headline, cap.hook && cap.hook !== cap.caption ? cap.hook : '', cap.caption, cap.cta && !String(cap.caption || '').includes(cap.cta) ? cap.cta : '');
+export const hashtagText = (cap = {}) => (cap.hashtags || []).map((h) => '#' + h).join(' ');
+export const fullCaption = (cap) => L(captionText(cap), '', hashtagText(cap));
